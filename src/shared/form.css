@@ -1,0 +1,10 @@
+body { font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #111; }
+.form { display: flex; flex-direction: column; gap: 2px; }
+.nfxd-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 2px; cursor: pointer; }
+.nfxd-row-label { flex: 1; }
+.nfxd-row-bool .nfxd-row-label { flex: 1; }
+.nfxd-row select, .nfxd-row input[type=number] { font-size: 13px; padding: 3px 4px; border: 1px solid #ccc; border-radius: 6px; max-width: 170px; }
+.nfxd-row input[type=number] { width: 60px; }
+.nfxd-row input[type=range] { width: 120px; }
+.nfxd-row-value { width: 42px; text-align: right; font-variant-numeric: tabular-nums; color: #555; font-size: 12px; }
+.nfxd-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #e50914; margin: 0; }

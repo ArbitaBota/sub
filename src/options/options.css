@@ -1,0 +1,52 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f6f8; }
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: #141414; color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+nav { display: flex; gap: 4px; }
+nav button { background: none; border: 0; color: #bbb; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+nav button.active, nav button:hover { color: #fff; background: rgba(255,255,255,.12); }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 28px 60px; }
+.tab { display: none; }
+.tab.active { display: block; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.toolbar button, .filebtn { border: 1px solid #ddd; background: #fff; padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.toolbar button:hover, .filebtn:hover { border-color: #999; }
+.filters button.active { background: #141414; color: #fff; border-color: #141414; }
+.filters { display: flex; gap: 4px; }
+#search { flex: 1; min-width: 160px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; }
+#langFilter { padding: 7px; border: 1px solid #ddd; border-radius: 8px; }
+.danger { color: #b42318; }
+table.items { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+table.items th { text-align: left; font-size: 12px; color: #666; font-weight: 600; padding: 10px 12px; background: #fafafa; border-bottom: 1px solid #eee; }
+table.items td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; font-size: 14px; line-height: 1.5; }
+table.items td:first-child, table.items th:first-child { width: 36px; }
+.it-type { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; margin-right: 6px; background: #eef; color: #335; }
+.it-type.sentence { background: #efe; color: #353; }
+.it-text { font-weight: 600; white-space: pre-wrap; }
+.it-reading { color: #777; font-size: 12px; margin-left: 4px; }
+.it-context { color: #666; font-size: 12.5px; margin-top: 4px; white-space: pre-wrap; }
+.it-meaning { white-space: pre-wrap; }
+.it-meaning[contenteditable]:focus { outline: 2px solid #e50914; border-radius: 4px; }
+.it-src { font-size: 12px; color: #666; }
+.it-src a { color: #e50914; text-decoration: none; }
+.it-del { border: 0; background: none; color: #aaa; cursor: pointer; font-size: 16px; }
+.it-del:hover { color: #b42318; }
+.empty { color: #777; text-align: center; padding: 40px; }
+kbd { display: inline-block; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: 12px; background: #fff; }
+.settings-form { max-width: 560px; background: #fff; padding: 16px 20px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.settings-form .nfxd-row { font-size: 14px; padding: 8px 2px; border-bottom: 1px solid #f2f2f2; }
+.settings-form .nfxd-row input[type=range] { width: 200px; }
+.note { color: #777; font-size: 12.5px; max-width: 560px; line-height: 1.6; }
+.help { background: #fff; padding: 8px 28px 24px; border-radius: 12px; line-height: 1.7; font-size: 14px; }
+.help h2 { font-size: 17px; margin-top: 24px; }
+.help table.keys td { padding: 4px 10px 4px 0; }
+.review-controls { display: flex; gap: 8px; margin-bottom: 16px; }
+.review-controls select, .review-controls button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; }
+.card { background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.08); padding: 36px; max-width: 680px; margin: 0 auto; text-align: center; }
+.card-progress { color: #999; font-size: 12px; margin-bottom: 16px; }
+.card-front { font-size: 28px; font-weight: 700; white-space: pre-wrap; line-height: 1.4; }
+.card-back { margin-top: 22px; padding-top: 22px; border-top: 1px dashed #ddd; font-size: 18px; white-space: pre-wrap; line-height: 1.6; }
+.card-back .ctx { color: #777; font-size: 14px; margin-top: 10px; }
+.card-buttons { margin-top: 28px; display: flex; gap: 10px; justify-content: center; }
+.card-buttons button { padding: 10px 20px; font-size: 15px; border-radius: 10px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
+.card-buttons button.primary { background: #e50914; color: #fff; border-color: #e50914; }

@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "NF 이중자막 - 외국어 공부",
+  "short_name": "NF 이중자막",
+  "version": "1.0.0",
+  "description": "넷플릭스에서 영어/일본어 자막과 한국어 자막을 동시에 보고, 문장 반복, 자동 정지, 단어 사전, 단어장 기능으로 외국어를 공부하세요.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": [
+    "*://*.netflix.com/*",
+    "*://*.nflxvideo.net/*",
+    "https://translate.googleapis.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "https://jisho.org/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "NF 이중자막",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "content_scripts": [
+    {
+      "matches": ["*://*.netflix.com/*"],
+      "js": ["src/page/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.netflix.com/*"],
+      "js": [
+        "src/shared/settings.js",
+        "lib/kuromoji/kuromoji.js",
+        "src/content/parsers.js",
+        "src/content/japanese.js",
+        "src/content/dictionary.js",
+        "src/content/main.js"
+      ],
+      "css": ["src/content/ui.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/kuromoji/dict/*"],
+      "matches": ["*://*.netflix.com/*"]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>NF 이중자막 - 단어장 · 설정</title>
+  <link rel="stylesheet" href="../shared/form.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="../../icons/icon48.png" alt="" width="28" height="28"> NF 이중자막</div>
+    <nav>
+      <button data-tab="items" class="active">단어장</button>
+      <button data-tab="review">복습</button>
+      <button data-tab="settings">설정</button>
+      <button data-tab="help">도움말</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-items" class="tab active">
+      <div class="toolbar">
+        <div class="filters">
+          <button data-filter="all" class="active">전체 <span id="cnt-all"></span></button>
+          <button data-filter="word">단어 <span id="cnt-word"></span></button>
+          <button data-filter="sentence">문장 <span id="cnt-sentence"></span></button>
+        </div>
+        <input id="search" type="search" placeholder="검색">
+        <select id="langFilter"><option value="">모든 언어</option></select>
+      </div>
+      <div class="toolbar actions">
+        <button id="exportAnki">Anki용 내보내기 (TSV)</button>
+        <button id="exportCsv">CSV 내보내기 (엑셀)</button>
+        <button id="exportJson">백업 (JSON)</button>
+        <label class="filebtn">불러오기 (JSON)<input id="importJson" type="file" accept=".json,application/json" hidden></label>
+        <button id="deleteSelected" class="danger">선택 삭제</button>
+      </div>
+      <table class="items">
+        <thead><tr>
+          <th><input type="checkbox" id="checkAll"></th>
+          <th>내용</th><th>뜻 / 번역</th><th>출처</th><th></th>
+        </tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <p id="emptyMsg" class="empty" hidden>아직 저장한 항목이 없어요. 넷플릭스에서 단어를 클릭해 <b>☆ 단어장에 저장</b>을 누르거나, <kbd>E</kbd> 키로 문장을 저장해 보세요.</p>
+    </section>
+
+    <section id="tab-review" class="tab">
+      <div class="review-controls">
+        <select id="reviewFilter">
+          <option value="all">전체</option>
+          <option value="word">단어만</option>
+          <option value="sentence">문장만</option>
+        </select>
+        <select id="reviewDir">
+          <option value="fwd">외국어 → 뜻</option>
+          <option value="rev">뜻 → 외국어</option>
+        </select>
+        <button id="reviewStart">섞어서 시작</button>
+      </div>
+      <div id="card" class="card" hidden>
+        <div class="card-progress" id="cardProgress"></div>
+        <div class="card-front" id="cardFront"></div>
+        <div class="card-back" id="cardBack" hidden></div>
+        <div class="card-buttons">
+          <button id="cardShow" class="primary">정답 보기 (Space)</button>
+          <button id="cardAgain" hidden>다시 (1)</button>
+          <button id="cardGood" hidden class="primary">알아요 (2)</button>
+        </div>
+      </div>
+      <p id="reviewEmpty" class="empty" hidden>복습할 항목이 없어요.</p>
+    </section>
+
+    <section id="tab-settings" class="tab">
+      <div id="settingsForm" class="form settings-form"></div>
+      <p class="note">사전과 기계 번역은 Google 번역, dictionaryapi.dev(영어), jisho.org(일본어)를 사용해요. 단어를 클릭했을 때 해당 단어/문장만 이 서비스들로 보내집니다.</p>
+    </section>
+
+    <section id="tab-help" class="tab help">
+      <h2>사용 방법</h2>
+      <ol>
+        <li>넷플릭스에서 작품을 재생하면 선택한 언어의 자막이 자동으로 함께 표시돼요.</li>
+        <li>확장프로그램 아이콘을 눌러 1번 줄(공부할 언어), 2번 줄(번역), 3번 줄을 고르세요. 일본어를 공부한다면 1번 줄을 <b>일본어</b>로 바꾸면 돼요.</li>
+        <li>마우스를 움직이면 화면 위쪽에 조작 버튼이 나타나요.</li>
+        <li>자막의 단어를 클릭하면 뜻을 보고 단어장에 저장할 수 있어요.</li>
+      </ol>
+      <h2>단축키</h2>
+      <table class="keys">
+        <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>이전 / 다음 문장으로 이동</td></tr>
+        <tr><td><kbd>S</kbd></td><td>현재 문장을 처음부터 다시</td></tr>
+        <tr><td><kbd>R</kbd></td><td>문장 반복 켜기/끄기 (설정한 횟수만큼 반복 후 다음 문장, 0이면 무한 반복)</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>문장이 끝날 때마다 자동 정지 (쉐도잉 연습). <kbd>Space</kbd>로 이어서 재생</td></tr>
+        <tr><td><kbd>B</kbd></td><td>자막 가리기: 번역 줄 → 원문 줄 → 모두 → 끄기 (마우스를 올리면 보임)</td></tr>
+        <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>재생 속도 0.1씩 느리게 / 빠르게</td></tr>
+        <tr><td><kbd>T</kbd></td><td>대본(전체 대사) 목록. 문장을 누르면 그 장면으로 이동</td></tr>
+        <tr><td><kbd>E</kbd></td><td>현재 문장을 단어장에 저장</td></tr>
+        <tr><td><kbd>V</kbd></td><td>이중자막 전체 켜기/끄기</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>사전 창 닫기</td></tr>
+      </table>
+      <h2>문제가 생겼을 때</h2>
+      <ul>
+        <li><b>자막이 안 나와요</b>: 확장프로그램을 설치하거나 업데이트한 뒤에는 넷플릭스 탭을 새로고침해야 해요.</li>
+        <li><b>"메뉴에서 선택 필요"라고 나와요</b>: 넷플릭스 자막 메뉴에서 그 언어를 한 번 선택하면 자막을 받아올 수 있어요. 그 뒤 다시 "끄기"로 돌려도 됩니다.</li>
+        <li><b>"이 작품에 없음"</b>: 넷플릭스가 그 언어 자막을 제공하지 않는 작품이에요. 번역 줄은 기계 번역으로 대신 채워져요(설정에서 끌 수 있음).</li>
+        <li><b>"이미지 자막"</b>: 일부 작품은 자막이 글자가 아니라 그림이라 사용할 수 없어요.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../shared/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

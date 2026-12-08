@@ -18,6 +18,10 @@
   let S = Object.assign({}, NF.DEFAULTS);
   let movieId = null;
   const tracksByMovie = new Map();
+  let lastManifestId = null;   // 가장 최근에 받은 자막 목록의 작품 번호
+  let fallbackId = null;       // 주소창 번호로 못 찾았을 때 이 화면에서 대신 쓰는 번호
+  let manifestCount = 0;
+  let routeStart = 0;
   const titles = new Map();
   let lines = [blankLine(), blankLine(), blankLine()];
   let navLine = -1;
@@ -123,9 +127,19 @@
     if (ev.source !== window) return;
     const d = ev.data;
     if (!d || d.source !== FROM_PAGE) return;
-    if (d.type === 'tracks') {
-      tracksByMovie.set(String(d.movieId), d.tracks || []);
-      if (String(d.movieId) === movieId) loadLines();
+    if (d.type === 'hello') {
+      manifestCount = Math.max(manifestCount, d.manifestCount || 0);
+    } else if (d.type === 'tracks') {
+      const id = String(d.movieId);
+      tracksByMovie.set(id, d.tracks || []);
+      if (d.manifestCount) manifestCount = Math.max(manifestCount, d.manifestCount);
+      if (d.tracks && d.tracks.length) {
+        lastManifestId = id;
+        // 작품을 연 직후에 들어온 목록이면 대체 번호를 그걸로 바꿉니다
+        const exact = movieId && tracksByMovie.get(movieId);
+        if (movieId && id !== movieId && !(exact && exact.length) && performance.now() - routeStart < 20000) fallbackId = id;
+      }
+      if (movieId && (id === movieId || id === fallbackId || !tracksByMovie.has(movieId))) loadLines();
     } else if (d.type === 'timeSync') {
       timeOffset = Math.abs(d.offset) > 0.25 && Math.abs(d.offset) < 36000 ? d.offset : 0;
     }
@@ -167,7 +181,12 @@
   }
 
   function availableTracks() {
-    return movieId ? (tracksByMovie.get(movieId) || []) : [];
+    if (!movieId) return [];
+    const exact = tracksByMovie.get(movieId);
+    if (exact && exact.length) return exact;
+    // 넷플릭스 내부 번호가 주소창 번호와 다를 때: 가장 최근에 받은 목록을 이 화면에 고정해서 사용
+    if (!fallbackId && lastManifestId) fallbackId = lastManifestId;
+    return fallbackId ? (tracksByMovie.get(fallbackId) || []) : [];
   }
 
   function loadLines() {
@@ -884,6 +903,8 @@
         title: titles.get(movieId) || '',
         tracks: availableTracks().filter((t) => !t.forced).map((t) => ({ lang: t.lang, label: t.label, kind: t.kind, text: !!textFormat(t) })),
         lines: lines.map((l) => ({ lang: l.lang, status: l.status, count: l.cues.length, error: l.error || '' })),
+        manifestCount,
+        knownIds: Array.from(tracksByMovie.keys()),
         loopOn
       });
     }
@@ -913,6 +934,8 @@
     const id = currentMovieId();
     if (id === movieId) return;
     movieId = id;
+    fallbackId = null;
+    routeStart = performance.now();
     lines = [blankLine(), blankLine(), blankLine()];
     navLine = -1;
     watchIdx = -1; autoPausedIdx = -1; loopIdx = -1; loopDoneIdx = -1;

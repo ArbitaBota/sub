@@ -96,5 +96,6 @@ test/e2e.js               넷플릭스를 흉내 낸 가짜 페이지로 하는 
 ```bash
 npm install playwright          # 처음 한 번
 ffmpeg -f lavfi -i testsrc=size=640x360:rate=15 -f lavfi -i sine -t 40 -g 5 test-video.webm
-node test/e2e.js test-video.webm
+node test/e2e.js test-video.webm                 # 2026년 6월 이후 넷플릭스 형식
+NF_FORMAT=old node test/e2e.js test-video.webm   # 이전 형식
 ```

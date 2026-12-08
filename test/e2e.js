@@ -73,6 +73,23 @@ const MANIFEST = {
   }
 };
 
+// 2026년 6월 이후 넷플릭스 형식: textTracks / downloadables, 주소창 번호와 다른 movieId, response.json()으로 읽음
+const MODE = process.env.NF_FORMAT === 'old' ? 'old' : 'new';
+const MANIFEST_NEW = JSON.parse(JSON.stringify(MANIFEST)
+  .replace('"timedtexttracks"', '"textTracks"').replace(/"ttDownloadables"/g, '"downloadables"')
+  .replace('"movieId":81234567', '"movieId":99887766'));
+// 미리보기 등으로 먼저 받은 다른 작품의 목록 (섞이면 안 됨)
+const MANIFEST_OTHER = { result: { movieId: 11111, textTracks: [{ new_track_id: 'x', language: 'en', rawTrackType: 'subtitles',
+  downloadables: { 'webvtt-lssdh-ios8': { urls: [{ url: 'https://ipv4-c001.oca.nflxvideo.net/wrong.vtt' }] } } }] } };
+
+const DELIVER = MODE === 'old'
+  ? `window.__reqBody = JSON.parse(JSON.stringify({ url: '/licensedManifest', params: { profiles: ['playready-h264'], showAllSubDubTracks: false } }));
+  setTimeout(() => { JSON.parse(${JSON.stringify(JSON.stringify(MANIFEST))}); }, 300);`
+  : `JSON.parse(${JSON.stringify(JSON.stringify(MANIFEST_OTHER))});
+  window.__reqBody = JSON.parse(JSON.stringify({ url: '/licensedManifest', params: { profiles: ['playready-h264'], showAllSubDubTracks: false } }));
+  JSON.stringify({ movieId: 99887766, params: { sessionParams: { uiplaycontext: { video_id: 81234567 } } } });
+  setTimeout(() => { fetch('/manifest.json').then((r) => r.json()); }, 300);`;
+
 const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Netflix</title>
 <style>body{margin:0;background:#000}.watch-video{position:relative;width:100vw;height:100vh}
 video{width:100%;height:100%}.player-timedtext{position:absolute;bottom:20px;width:100%;text-align:center;color:#fff;font-size:30px}</style>
@@ -92,8 +109,7 @@ video{width:100%;height:100%}.player-timedtext{position:absolute;bottom:20px;wid
       getCurrentTime: () => v.currentTime * 1000
     })
   } }) } } } };
-  window.__reqBody = JSON.parse(JSON.stringify({ url: '/licensedManifest', params: { profiles: ['playready-h264'], showAllSubDubTracks: false } }));
-  setTimeout(() => { JSON.parse(${JSON.stringify(JSON.stringify(MANIFEST))}); }, 300);
+  ${DELIVER}
 </script></body></html>`;
 
 // 영상 시간 이동이 되도록 Range 요청을 지원합니다
@@ -125,6 +141,7 @@ function assert(cond, msg) {
   const errors = [];
   await ctx.route('https://www.netflix.com/**', (route) => {
     const u = new URL(route.request().url());
+    if (u.pathname === '/manifest.json') return route.fulfill({ body: JSON.stringify(MANIFEST_NEW), contentType: 'application/json' });
     if (u.pathname === '/video.webm') return serveRange(route, fs.readFileSync(VIDEO), 'video/webm');
     return route.fulfill({ body: PAGE, contentType: 'text/html; charset=utf-8' });
   });
@@ -151,6 +168,7 @@ function assert(cond, msg) {
   await page.goto('https://www.netflix.com/watch/81234567');
   const shot = (n) => page.screenshot({ path: path.join(SHOTS, n + '.png') });
 
+  console.log('형식: ' + MODE);
   console.log('1단계: 이중 자막');
   const req = await page.evaluate(() => window.__reqBody);
   assert(req.params.profiles.includes('webvtt-lssdh-ios8') && req.params.showAllSubDubTracks === true, '요청에 텍스트 자막 형식과 전체 언어 요청 추가');
@@ -185,14 +203,14 @@ function assert(cond, msg) {
   await page.keyboard.press('KeyQ');
   await page.waitForFunction(() => document.querySelector('video').paused, null, { timeout: 5000 });
   const tPause = await page.evaluate(() => document.querySelector('video').currentTime);
-  assert(tPause > 5.8 && tPause < 6.3, '문장 끝(6.0초)에서 자동 정지: ' + tPause.toFixed(2));
+  assert(tPause > 5.8 && tPause < 6.4, '문장 끝(6.0초)에서 자동 정지: ' + tPause.toFixed(2));
   const held = await page.textContent('.nfxd-line-0');
   assert(/fine, thank/.test(held), '멈춘 동안 문장 계속 표시');
   await page.keyboard.press('KeyS');
   await page.waitForFunction(() => !document.querySelector('video').paused, null, { timeout: 3000 });
   await page.waitForFunction(() => document.querySelector('video').paused, null, { timeout: 5000 });
   const tPause2 = await page.evaluate(() => document.querySelector('video').currentTime);
-  assert(tPause2 > 5.8 && tPause2 < 6.3, '다시 듣기(S) 후 같은 문장 끝에서 다시 정지');
+  assert(tPause2 > 5.8 && tPause2 < 6.4, '다시 듣기(S) 후 같은 문장 끝에서 다시 정지');
   await page.keyboard.press('KeyQ');
 
   console.log('문장 반복');

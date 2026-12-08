@@ -46,7 +46,8 @@
       if (!st.onWatch) {
         statusEl.textContent = '보고 싶은 작품을 재생하면 자막이 나타나요.';
       } else if (!st.tracks.length) {
-        statusEl.textContent = '자막 정보를 아직 받지 못했어요. 영상이 재생 중인데도 계속 이렇다면 페이지를 새로고침해 주세요.';
+        statusEl.textContent = '자막 정보를 아직 받지 못했어요. 영상이 재생 중인데도 계속 이렇다면 페이지를 새로고침(F5)해 주세요.' +
+          ' [진단: 받은 데이터 ' + (st.manifestCount || 0) + '개, 작품 ' + st.movieId + ', 받은 번호 ' + ((st.knownIds || []).join(',') || '없음') + ']';
       } else {
         available = st.tracks;
         if (st.title) {

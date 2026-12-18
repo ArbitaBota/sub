@@ -22,6 +22,8 @@
   let fallbackId = null;       // 주소창 번호로 못 찾았을 때 이 화면에서 대신 쓰는 번호
   let manifestCount = 0;
   let routeStart = 0;
+  let lastManifestAt = 0;
+  const FALLBACK_QUIET_MS = 3000; // 이 시간 동안 새 목록이 안 오면 그때 대체 번호를 씁니다
   const titles = new Map();
   let lines = [blankLine(), blankLine(), blankLine()];
   let navLine = -1;
@@ -135,11 +137,16 @@
       if (d.manifestCount) manifestCount = Math.max(manifestCount, d.manifestCount);
       if (d.tracks && d.tracks.length) {
         lastManifestId = id;
-        // 작품을 연 직후에 들어온 목록이면 대체 번호를 그걸로 바꿉니다
+        lastManifestAt = performance.now();
         const exact = movieId && tracksByMovie.get(movieId);
-        if (movieId && id !== movieId && !(exact && exact.length) && performance.now() - routeStart < 20000) fallbackId = id;
+        if (movieId && id !== movieId && !(exact && exact.length)) {
+          // 주소창 번호와 다른 목록: 미리보기용일 수 있어서 바로 쓰지 않고 잠시 기다립니다.
+          // 작품을 연 직후라면 앞서 고른 대체 번호도 다시 정합니다.
+          if (fallbackId && fallbackId !== id && performance.now() - routeStart < 20000) fallbackId = null;
+          setTimeout(loadLines, FALLBACK_QUIET_MS + 100);
+        }
       }
-      if (movieId && (id === movieId || id === fallbackId || !tracksByMovie.has(movieId))) loadLines();
+      if (movieId && (id === movieId || id === fallbackId)) loadLines();
     } else if (d.type === 'timeSync') {
       timeOffset = Math.abs(d.offset) > 0.25 && Math.abs(d.offset) < 36000 ? d.offset : 0;
     }
@@ -184,8 +191,12 @@
     if (!movieId) return [];
     const exact = tracksByMovie.get(movieId);
     if (exact && exact.length) return exact;
-    // 넷플릭스 내부 번호가 주소창 번호와 다를 때: 가장 최근에 받은 목록을 이 화면에 고정해서 사용
-    if (!fallbackId && lastManifestId) fallbackId = lastManifestId;
+    // 넷플릭스 내부 번호가 주소창 번호와 다를 때: 새 목록이 잠시 안 들어오면
+    // 가장 최근에 받은 목록을 이 화면에 고정해서 사용합니다
+    const t = performance.now();
+    if (!fallbackId && lastManifestId && t - lastManifestAt >= FALLBACK_QUIET_MS && t - routeStart >= FALLBACK_QUIET_MS) {
+      fallbackId = lastManifestId;
+    }
     return fallbackId ? (tracksByMovie.get(fallbackId) || []) : [];
   }
 
@@ -936,6 +947,7 @@
     movieId = id;
     fallbackId = null;
     routeStart = performance.now();
+    setTimeout(loadLines, FALLBACK_QUIET_MS + 100);
     lines = [blankLine(), blankLine(), blankLine()];
     navLine = -1;
     watchIdx = -1; autoPausedIdx = -1; loopIdx = -1; loopDoneIdx = -1;

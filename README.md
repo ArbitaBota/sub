@@ -99,3 +99,12 @@ ffmpeg -f lavfi -i testsrc=size=640x360:rate=15 -f lavfi -i sine -t 40 -g 5 test
 node test/e2e.js test-video.webm                 # 2026년 6월 이후 넷플릭스 형식
 NF_FORMAT=old node test/e2e.js test-video.webm   # 이전 형식
 ```
+
+## 스토어 제출용 파일 만들기
+
+```bash
+python3 scripts/package.py      # dist/nf-dual-sub-<버전>.zip 생성 (테스트, 문서 제외)
+NF_EXT=<압축 푼 폴더> node test/e2e.js test-video.webm   # 제출할 ZIP 그대로 테스트
+```
+
+스토어 설명, 권한 사유, 스크린샷은 `docs/store/`, 개인정보처리방침은 `docs/PRIVACY.md`에 있습니다.

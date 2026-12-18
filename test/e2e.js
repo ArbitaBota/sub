@@ -9,7 +9,8 @@ const fs = require('fs');
 const os = require('os');
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(__dirname, '..');
+// NF_EXT로 다른 폴더(예: 압축을 푼 제출용 ZIP)를 검사할 수 있습니다
+const EXT = process.env.NF_EXT ? path.resolve(process.env.NF_EXT) : path.resolve(__dirname, '..');
 const VIDEO = process.argv[2];
 const SHOTS = process.argv[3] || os.tmpdir();
 
@@ -74,7 +75,8 @@ const MANIFEST = {
 };
 
 // 2026년 6월 이후 넷플릭스 형식: textTracks / downloadables, 주소창 번호와 다른 movieId, response.json()으로 읽음
-const MODE = process.env.NF_FORMAT === 'old' ? 'old' : 'new';
+// NF_FORMAT: new(기본) | old(2026년 6월 이전 형식) | noalias(작품 번호 연결 정보 없이 대체 연결)
+const MODE = ['old', 'noalias'].includes(process.env.NF_FORMAT) ? process.env.NF_FORMAT : 'new';
 const MANIFEST_NEW = JSON.parse(JSON.stringify(MANIFEST)
   .replace('"timedtexttracks"', '"textTracks"').replace(/"ttDownloadables"/g, '"downloadables"')
   .replace('"movieId":81234567', '"movieId":99887766'));
@@ -87,11 +89,11 @@ const DELIVER = MODE === 'old'
   setTimeout(() => { JSON.parse(${JSON.stringify(JSON.stringify(MANIFEST))}); }, 300);`
   : `JSON.parse(${JSON.stringify(JSON.stringify(MANIFEST_OTHER))});
   window.__reqBody = JSON.parse(JSON.stringify({ url: '/licensedManifest', params: { profiles: ['playready-h264'], showAllSubDubTracks: false } }));
-  JSON.stringify({ movieId: 99887766, params: { sessionParams: { uiplaycontext: { video_id: 81234567 } } } });
+  ${MODE === 'noalias' ? '' : 'JSON.stringify({ movieId: 99887766, params: { sessionParams: { uiplaycontext: { video_id: 81234567 } } } });'}
   setTimeout(() => { fetch('/manifest.json').then((r) => r.json()); }, 300);`;
 
 const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Netflix</title>
-<style>body{margin:0;background:#000}.watch-video{position:relative;width:100vw;height:100vh}
+<style>body{margin:0;background:#000;overflow:hidden}.watch-video{position:relative;width:100vw;height:100vh}
 video{width:100%;height:100%}.player-timedtext{position:absolute;bottom:20px;width:100%;text-align:center;color:#fff;font-size:30px}</style>
 </head><body><div class="watch-video">
 <video id="v" src="/video.webm" muted playsinline></video>
@@ -136,7 +138,7 @@ function assert(cond, msg) {
   const ctx = await chromium.launchPersistentContext(userDir, {
     headless: false,
     args: ['--headless=new', `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--autoplay-policy=no-user-gesture-required'],
-    viewport: { width: 1280, height: 720 }
+    viewport: { width: 1280, height: 800 } // 스토어 스크린샷 크기
   });
   const errors = [];
   await ctx.route('https://www.netflix.com/**', (route) => {
@@ -145,8 +147,10 @@ function assert(cond, msg) {
     if (u.pathname === '/video.webm') return serveRange(route, fs.readFileSync(VIDEO), 'video/webm');
     return route.fulfill({ body: PAGE, contentType: 'text/html; charset=utf-8' });
   });
+  const subRequests = [];
   await ctx.route('https://*.nflxvideo.net/**', (route) => {
     const p = new URL(route.request().url()).pathname;
+    subRequests.push(p);
     const body = { '/en.vtt': EN_VTT, '/ko.dfxp': KO_DFXP, '/ja.xml': JA_IMSC }[p];
     return body ? route.fulfill({ body, contentType: 'text/plain' }) : route.fulfill({ status: 404, body: '' });
   });
@@ -166,21 +170,27 @@ function assert(cond, msg) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('https://www.netflix.com/watch/81234567');
-  const shot = (n) => page.screenshot({ path: path.join(SHOTS, n + '.png') });
+  const shot = async (n) => {
+    await page.evaluate(() => { const t = document.querySelector('.nfxd-toast'); if (t) t.classList.remove('nfxd-show'); });
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(SHOTS, n + '.png') });
+  };
 
   console.log('형식: ' + MODE);
   console.log('1단계: 이중 자막');
   const req = await page.evaluate(() => window.__reqBody);
   assert(req.params.profiles.includes('webvtt-lssdh-ios8') && req.params.showAllSubDubTracks === true, '요청에 텍스트 자막 형식과 전체 언어 요청 추가');
   await page.waitForFunction(() => document.querySelector('.nfxd-host'));
-  await page.evaluate(() => { const v = document.querySelector('video'); v.currentTime = 1.5; v.play(); });
-  await page.waitForFunction(() => /Hello there/.test(document.querySelector('.nfxd-line-0').textContent), null, { timeout: 8000 });
+  // 멈춘 상태로 첫 문장 위치에 둡니다 (noalias에서는 대체 연결까지 3초 정도 걸림)
+  await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 1.5; });
+  await page.waitForFunction(() => /Hello there/.test(document.querySelector('.nfxd-line-0').textContent), null, { timeout: 10000 });
   const l0 = await page.textContent('.nfxd-line-0');
   const l1 = await page.textContent('.nfxd-line-1');
   assert(!l0.includes('door creaks'), '효과음 설명 제거: ' + l0);
   assert(l1.includes('안녕하세요') && l1.includes('잘 지내세요'), '한국어 줄 표시: ' + l1.replace(/\s+/g, ' '));
   const nativeHidden = await page.evaluate(() => getComputedStyle(document.querySelector('.player-timedtext')).display === 'none');
   assert(nativeHidden, '넷플릭스 기본 자막 숨김');
+  assert(!subRequests.includes('/wrong.vtt'), '미리보기로 받은 다른 작품의 자막은 받지 않음');
   await page.mouse.move(600, 300);
   await shot('1-dual');
 
@@ -268,6 +278,7 @@ function assert(cond, msg) {
   await page.waitForFunction(() => document.querySelector('.nfxd-line-0 ruby'), null, { timeout: 20000 });
   const rubyText = await page.$$eval('.nfxd-line-0 ruby', (r) => r.map((x) => x.textContent).join(' '));
   assert(/駅えき/.test(rubyText) && /行い/.test(rubyText), '후리가나: ' + rubyText);
+  await page.waitForFunction(() => /station/.test(document.querySelector('.nfxd-line-2').textContent), null, { timeout: 5000 });
   const l2 = await page.textContent('.nfxd-line-2');
   assert(/station/.test(l2), '3번 줄 영어: ' + l2);
   await page.evaluate(() => { const v = document.querySelector('video'); v.currentTime = 4.5; });

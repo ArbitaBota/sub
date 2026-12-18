@@ -1,3 +1,4 @@
 node_modules/
 *.webm
 .DS_Store
+dist/

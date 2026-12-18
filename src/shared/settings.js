@@ -14,7 +14,7 @@
     furigana: true,       // 일본어 후리가나
     removeSDH: true,      // [웃음], (음악) 같은 효과음 설명 제거
     pauseOnHover: false,  // 자막에 마우스를 올리면 일시정지
-    machineTranslate: true, // 번역 자막이 없으면 기계 번역으로 채우기
+    machineTranslate: false, // 번역 자막이 없으면 기계 번역으로 채우기 (사용자가 켜야 동작)
     showToolbar: true,
     fontSize: 30,
     bottomOffset: 10,     // 화면 아래에서 띄울 거리(%)

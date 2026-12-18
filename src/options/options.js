@@ -186,7 +186,7 @@
       rows.push([esc(it.text), esc(back), esc(it.reading), esc(it.type === 'word' ? it.context : ''),
         esc(it.type === 'word' ? it.translation : ''), esc(src), tags].join('\t'));
     }
-    download('nf-dual-sub-anki.txt', rows.join('\n'), 'text/plain;charset=utf-8');
+    download('dual-sub-study-anki.txt', rows.join('\n'), 'text/plain;charset=utf-8');
   });
 
   $('exportCsv').addEventListener('click', () => {
@@ -199,11 +199,11 @@
         it.type === 'word' ? it.meaning : it.translation, it.type === 'word' ? it.context : '',
         it.type === 'word' ? it.translation : '', it.title, fmtTime(it.time), new Date(it.created).toLocaleString()].map(q).join(','));
     }
-    download('nf-dual-sub.csv', '﻿' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+    download('dual-sub-study.csv', '﻿' + rows.join('\r\n'), 'text/csv;charset=utf-8');
   });
 
   $('exportJson').addEventListener('click', () => {
-    download('nf-dual-sub-backup.json', JSON.stringify({ version: 1, items }, null, 2), 'application/json');
+    download('dual-sub-study-backup.json', JSON.stringify({ version: 1, items }, null, 2), 'application/json');
   });
 
   $('importJson').addEventListener('change', async (e) => {

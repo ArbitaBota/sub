@@ -294,6 +294,11 @@ function assert(cond, msg) {
 
   console.log('없는 언어 / 이미지 자막 / 기계 번역');
   await sw.evaluate(() => chrome.storage.sync.set({ lang1: 'en', lang2: 'fr', lang3: 'th' }));
+  await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 1.5; });
+  await page.waitForFunction(() => /Hello there/.test(document.querySelector('.nfxd-line-0').textContent), null, { timeout: 5000 });
+  await page.waitForTimeout(800);
+  assert((await page.textContent('.nfxd-line-1')).trim() === '', '기계 번역은 기본 꺼짐 (번역 줄 비어 있음)');
+  await sw.evaluate(() => chrome.storage.sync.set({ machineTranslate: true }));
   await page.evaluate(() => { const v = document.querySelector('video'); v.currentTime = 1.5; });
   await page.waitForFunction(() => /\[번역\]/.test(document.querySelector('.nfxd-line-1').textContent), null, { timeout: 5000 });
   assert(await page.evaluate(() => document.querySelector('.nfxd-line-1').classList.contains('nfxd-mt')), '없는 언어(프랑스어) → 기계 번역 표시');

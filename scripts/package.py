@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """스토어 제출용 ZIP 만들기 (웨일, 엣지, 크롬 공통).
-사용법: python3 scripts/package.py  →  dist/nf-dual-sub-<버전>.zip
+사용법: python3 scripts/package.py  →  dist/dual-sub-study-<버전>.zip
 테스트 파일과 문서는 빼고 확장프로그램 동작에 필요한 파일만 넣습니다.
 """
 import json
@@ -15,7 +15,7 @@ with open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8') as f:
 
 out_dir = os.path.join(ROOT, 'dist')
 os.makedirs(out_dir, exist_ok=True)
-out = os.path.join(out_dir, f'nf-dual-sub-{version}.zip')
+out = os.path.join(out_dir, f'dual-sub-study-{version}.zip')
 
 count = 0
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:

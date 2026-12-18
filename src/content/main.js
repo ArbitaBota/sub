@@ -1,4 +1,4 @@
-/* NF 이중자막: 화면 표시, 문장 이동, 반복, 자동 정지, 대본, 단어장 */
+/* 이중자막 스터디: 화면 표시, 문장 이동, 반복, 자동 정지, 대본, 단어장 */
 (function () {
   'use strict';
   if (window.__nfxdMain) return;
@@ -281,7 +281,7 @@
     if (!S.furigana && !lines.some((l) => sameLang(l.lang, 'ja'))) return;
     if (JA.isReady()) return;
     JA.load().then(() => { renderVersion++; if (sidebarOpen) renderSidebar(); })
-      .catch((e) => console.warn('[NF 이중자막] 일본어 사전 로드 실패', e));
+      .catch((e) => console.warn('[이중자막 스터디] 일본어 사전 로드 실패', e));
   }
 
   // ---------------- 기계 번역 ----------------

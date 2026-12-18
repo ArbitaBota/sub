@@ -1,4 +1,4 @@
-/* NF 이중자막 화면 스타일 */
+/* 이중자막 스터디 화면 스타일 */
 html.nfxd-hide-native .player-timedtext,
 html.nfxd-hide-native .player-timedtext-text-container {
   display: none !important;

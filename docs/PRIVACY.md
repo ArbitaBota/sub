@@ -20,7 +20,7 @@
 **넷플릭스 페이지에서 하는 일**
 넷플릭스가 재생할 때 받아오는 자막 목록과 자막 파일을 읽어서 화면에 표시합니다. 넷플릭스 계정 정보, 비밀번호, 결제 정보에는 접근하지 않습니다.
 
-**문의**: 이 저장소의 GitHub Issues
+**문의**: dydcks68@naver.com
 
 ## English
 
@@ -29,3 +29,5 @@ This extension does not collect personal data and does not send any data to the 
 - **Stored only in your browser**: settings (`chrome.storage.sync`) and the words/sentences you choose to save, with the title and timestamp (`chrome.storage.local`). Removed when you uninstall the extension.
 - **Sent to third parties, only when you use these features**: the clicked word or subtitle sentence text is sent from your browser directly to Google Translate (translate.googleapis.com), dictionaryapi.dev (English words) or jisho.org (Japanese words). Machine translation of subtitles can be turned off in settings. No account, email or viewing history is sent.
 - **On Netflix pages**: the extension reads the subtitle track list and subtitle files that Netflix loads for playback, in order to display them. It does not access account, password or payment information.
+
+**Contact**: dydcks68@naver.com
